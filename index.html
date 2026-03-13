@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Secure System Login</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+margin:0;
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:black;
+font-family:consolas;
+color:white;
+overflow:hidden;
+}
+
+/* MATRIX */
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+z-index:-1;
+}
+
+/* LOGIN CARD */
+
+.login-card{
+width:380px;
+padding:40px;
+background:rgba(255,255,255,0.08);
+border-radius:20px;
+backdrop-filter:blur(10px);
+border:1px solid rgba(255,255,255,0.2);
+box-shadow:0 0 40px rgba(0,255,0,0.4);
+}
+
+.title{
+text-align:center;
+color:#00ff88;
+margin-bottom:14px;
+font-size:24px;
+font-weight:bold;
+text-shadow:0 0 10px #00ff88;
+}
+
+.text-user{
+    text-align:center;
+    color:#00ff88;
+    margin-bottom:25px;
+    font-size:14px;
+    font-weight:bold;
+    text-shadow:0 0 10px #ffffff;
+}
+
+.form-control{
+background:rgba(255,255,255,0.1);
+border:none;
+color:white;
+}
+
+.login-btn{
+background:#00ff88;
+border:none;
+font-weight:bold;
+}
+
+/* SCAN BAR */
+
+.scan{
+height:4px;
+width:0%;
+background:#00ff88;
+margin-top:10px;
+transition:width 2s;
+}
+
+/* SHAKE */
+
+.shake{
+animation:shake 0.4s;
+}
+
+@keyframes shake{
+0%{transform:translateX(0)}
+25%{transform:translateX(-6px)}
+50%{transform:translateX(6px)}
+75%{transform:translateX(-6px)}
+100%{transform:translateX(0)}
+}
+
+/* ACCESS TEXT */
+
+.access{
+text-align:center;
+margin-top:15px;
+font-size:18px;
+font-weight:bold;
+}
+
+/* DASHBOARD */
+
+.dashboard{
+display:none;
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:#0a0a0a;
+padding:40px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="loginCard" class="login-card">
+
+<div class="title">PROGRAMMING LANGUAGE LOGIN</div>
+
+<div class="text-user">Username : payy, Password : 123</div>
+
+
+<div class="mb-3">
+<label>Username</label>
+<input type="text" id="username" class="form-control">
+</div>
+
+<div class="mb-3">
+<label>Password</label>
+<input type="password" id="password" class="form-control">
+</div>
+
+<button class="btn login-btn w-100" onclick="loginDemo()">LOGIN</button>
+
+<div class="scan" id="scan"></div>
+
+<div class="access" id="accessText"></div>
+
+</div>
+
+
+<div id="dashboard" class="dashboard">
+
+<h2 style="color:#00ff88">ACCESS GRANTED</h2>
+
+<hr>
+
+<h4>Welcome Admin</h4>
+
+<p>System Status : Secure</p>
+<p>Server : Online</p>
+<p>Database : Connected</p>
+
+<button class="btn btn-danger mt-3" onclick="logout()">Logout</button>
+
+</div>
+
+<audio id="successSound">
+<source src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.mp3">
+</audio>
+
+<audio id="failSound">
+<source src="https://assets.mixkit.co/active_storage/sfx/2955/2955-preview.mp3">
+</audio>
+
+<script>
+
+/* LOGIN */
+
+function loginDemo(){
+
+let user=document.getElementById("username").value
+let pass=document.getElementById("password").value
+let scan=document.getElementById("scan")
+let text=document.getElementById("accessText")
+let card=document.getElementById("loginCard")
+
+scan.style.width="100%"
+text.innerHTML="Scanning system..."
+
+setTimeout(()=>{
+
+if(user=="payy" && pass=="123"){
+
+document.getElementById("successSound").play()
+
+text.innerHTML="ACCESS GRANTED"
+
+setTimeout(()=>{
+window.location.href="dashboard.html"
+},1200)
+
+}else{
+
+document.getElementById("failSound").play()
+
+text.innerHTML="ACCESS DENIED"
+
+card.classList.add("shake")
+
+setTimeout(()=>{
+card.classList.remove("shake")
+scan.style.width="0%"
+text.innerHTML=""
+},1200)
+
+}
+
+},2000)
+
+}
+
+/* LOGOUT */
+
+function logout(){
+location.reload()
+}
+
+/* MATRIX BACKGROUND */
+
+let canvas=document.getElementById("matrix")
+let ctx=canvas.getContext("2d")
+
+canvas.height=window.innerHeight
+canvas.width=window.innerWidth
+
+let letters="01"
+letters=letters.split("")
+
+let fontSize=14
+let columns=canvas.width/fontSize
+
+let drops=[]
+
+for(let x=0;x<columns;x++)
+drops[x]=1
+
+function draw(){
+
+ctx.fillStyle="rgba(0,0,0,0.05)"
+ctx.fillRect(0,0,canvas.width,canvas.height)
+
+ctx.fillStyle="#0f0"
+ctx.font=fontSize+"px monospace"
+
+for(let i=0;i<drops.length;i++){
+
+let text=letters[Math.floor(Math.random()*letters.length)]
+
+ctx.fillText(text,i*fontSize,drops[i]*fontSize)
+
+if(drops[i]*fontSize>canvas.height && Math.random()>0.975)
+drops[i]=0
+
+drops[i]++
+
+}
+
+}
+
+setInterval(draw,35)
+
+</script>
+
+</body>
+</html>

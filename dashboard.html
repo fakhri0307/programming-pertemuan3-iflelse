@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Cyber Dashboard Pro</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+body{
+margin:0;
+font-family:consolas;
+background:#070707;
+color:#00ffcc;
+display:flex;
+min-height:100vh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+width:240px;
+background:#050505;
+border-right:1px solid #00ffcc;
+padding:20px;
+position:relative;
+box-shadow:0 0 20px #00ffcc33;
+}
+
+.logo{
+font-size:20px;
+font-weight:bold;
+margin-bottom:20px;
+text-shadow:0 0 10px #00ffcc;
+}
+
+.menu-toggle{
+display:none;
+position:absolute;
+right:20px;
+top:20px;
+font-size:24px;
+background:none;
+border:none;
+color:#00ffcc;
+cursor:pointer;
+}
+
+/* MENU */
+
+.menu-items button{
+width:100%;
+margin:6px 0;
+padding:12px;
+background:#0d0d0d;
+color:#00ffcc;
+border:1px solid #00ffcc;
+cursor:pointer;
+display:flex;
+align-items:center;
+gap:10px;
+transition:0.3s;
+}
+
+.menu-items button:hover{
+background:#00ffcc;
+color:black;
+box-shadow:0 0 10px #00ffcc;
+}
+
+.logout{
+background:#ff2b2b !important;
+border:none !important;
+color:white !important;
+}
+
+.logout:hover{
+box-shadow:0 0 10px red;
+}
+
+/* CONTENT */
+
+.content{
+flex:1;
+padding:40px;
+display:flex;
+align-items:flex-start;
+justify-content:center;
+}
+
+/* CARD */
+
+.card{
+background:#0d0d0d;
+padding:30px;
+border-radius:12px;
+border:1px solid #00ffcc;
+width:420px;
+box-shadow:0 0 20px #00ffcc33;
+animation:fade 0.5s;
+}
+
+@keyframes fade{
+from{opacity:0; transform:translateY(10px);}
+to{opacity:1; transform:translateY(0);}
+}
+
+.card h2{
+margin-top:0;
+text-shadow:0 0 8px #00ffcc;
+}
+
+/* INPUT */
+
+input,select{
+width:100%;
+padding:12px;
+margin-top:10px;
+background:black;
+border:1px solid #00ffcc;
+color:#00ffcc;
+}
+
+input:focus{
+outline:none;
+box-shadow:0 0 8px #00ffcc;
+}
+
+/* BUTTON */
+
+.run{
+margin-top:15px;
+padding:12px;
+width:100%;
+background:#00ffcc;
+border:none;
+font-weight:bold;
+cursor:pointer;
+transition:0.3s;
+}
+
+.run:hover{
+box-shadow:0 0 10px #00ffcc;
+}
+
+.result{
+margin-top:20px;
+font-size:18px;
+color:#8affea;
+}
+
+.rule{
+margin-top:10px;
+font-size:14px;
+color:#8affea;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+body{
+flex-direction:column;
+}
+
+.sidebar{
+width:100%;
+border-right:none;
+border-bottom:1px solid #00ffcc;
+}
+
+.menu-toggle{
+display:block;
+}
+
+.menu-items{
+display:none;
+flex-direction:column;
+}
+
+.menu-items.active{
+display:flex;
+}
+
+.content{
+padding:20px;
+}
+
+.card{
+width:100%;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">⚡ PERTEMUAN 3</div>
+
+<button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+<div class="menu-items">
+
+<button onclick="showDiskon()">
+<i class="fa-solid fa-tags"></i> Program Diskon
+</button>
+
+<button onclick="showNilai()">
+<i class="fa-solid fa-graduation-cap"></i> Nilai → Grade
+</button>
+
+<button onclick="showMenu()">
+<i class="fa-solid fa-bowl-food"></i> Menu Makanan
+</button>
+
+<button class="logout" onclick="logout()">
+<i class="fa-solid fa-right-from-bracket"></i> Logout
+</button>
+
+</div>
+
+</div>
+
+<div class="content" id="content">
+
+<div class="card">
+<h2>Cyber Dashboard</h2>
+<p>Pilih menu di sidebar untuk menjalankan program.</p>
+</div>
+
+</div>
+
+<script>
+
+/* TOGGLE MOBILE */
+
+function toggleMenu(){
+document.querySelector(".menu-items").classList.toggle("active")
+}
+
+/* DISKON */
+
+function showDiskon(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h2>Program Diskon</h2>
+
+<div class="rule">
+≥ 300.000 → 20% <br>
+≥ 150.000 → 10% <br>
+&lt;150.000 → 0%
+</div>
+
+<input type="text" id="belanja" placeholder="Masukkan total belanja">
+
+<button class="run" onclick="hitungDiskon()">Hitung Diskon</button>
+
+<div class="result" id="hasil"></div>
+
+</div>
+
+`
+
+setTimeout(()=>{
+
+let input=document.getElementById("belanja")
+
+input.addEventListener("input",function(){
+
+let angka=this.value.replace(/\D/g,"")
+this.value=formatRupiah(angka)
+
+})
+
+},100)
+
+}
+
+function hitungDiskon(){
+
+let total=angkaAsli(document.getElementById("belanja").value)
+
+let diskon
+
+if(total>=300000){
+diskon=20
+}else if(total>=150000){
+diskon=10
+}else{
+diskon=0
+}
+
+let potongan=total*diskon/100
+let bayar=total-potongan
+
+document.getElementById("hasil").innerHTML=
+
+"Total : Rp "+formatRupiah(total.toString())+"<br>"+
+"Diskon : "+diskon+"%<br>"+
+"Potongan : Rp "+formatRupiah(potongan.toString())+"<br>"+
+"Bayar : Rp "+formatRupiah(bayar.toString())
+
+}
+
+/* NILAI */
+
+function showNilai(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h2>Challenge Nilai</h2>
+
+<p>
+≥85 → A <br>
+≥75 → B <br>
+≥65 → C <br>
+≥50 → D <br>
+&lt;50 → E
+</p>
+
+<input type="number" id="nilai" placeholder="Masukkan nilai">
+
+<button class="run" onclick="cekNilai()">Cek Grade</button>
+
+<div class="result" id="hasil"></div>
+
+</div>
+
+`
+
+}
+
+function cekNilai(){
+
+let nilai=document.getElementById("nilai").value
+let grade
+
+if(nilai>=85){
+grade="A"
+}else if(nilai>=75){
+grade="B"
+}else if(nilai>=65){
+grade="C"
+}else if(nilai>=50){
+grade="D"
+}else{
+grade="E"
+}
+
+document.getElementById("hasil").innerHTML="Grade : "+grade
+
+}
+
+/* MENU */
+
+function showMenu(){
+
+document.getElementById("content").innerHTML=`
+
+<div class="card">
+
+<h2>Menu Makanan</h2>
+
+<select id="menu">
+
+<option value="1">Nasi Goreng</option>
+<option value="2">Mie Ayam</option>
+<option value="3">Bakso</option>
+
+</select>
+
+<button class="run" onclick="pilihMenu()">Pilih</button>
+
+<div class="result" id="hasil"></div>
+
+</div>
+
+`
+
+}
+
+function pilihMenu(){
+
+let pilih=document.getElementById("menu").value
+let hasil
+
+switch(pilih){
+
+case "1":
+hasil="Anda memilih Nasi Goreng"
+break
+
+case "2":
+hasil="Anda memilih Mie Ayam"
+break
+
+case "3":
+hasil="Anda memilih Bakso"
+break
+
+}
+
+document.getElementById("hasil").innerHTML=hasil
+
+}
+
+/* FORMAT RUPIAH */
+
+function formatRupiah(angka){
+return angka.replace(/\B(?=(\d{3})+(?!\d))/g,".")
+}
+
+function angkaAsli(x){
+return parseInt(x.replace(/\./g,""))||0
+}
+
+/* LOGOUT */
+
+function logout(){
+window.location.href="index.html"
+}
+
+</script>
+
+</body>
+</html>
